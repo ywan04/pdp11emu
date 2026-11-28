@@ -12,7 +12,7 @@ enum {
 	MMU_REG_KERNEL
 };
 
-struct {
+static struct {
 	uint16_t par[2][8];
 	uint16_t pdr[2][8];
 } *reg[3];

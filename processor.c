@@ -16,6 +16,8 @@
 #define PC reg[7]
 #define SP reg[6]
 
+#define P_MMU_TIME ((mmu_enabled()) ? 1 : 0)
+
 struct {
 	uint16_t mode : 2;
 	uint16_t pmod : 2;
@@ -153,6 +155,24 @@ static uint8_t quit;
 static uint64_t ins_time;
 static uint8_t disable_accuracy;
 static uint8_t src_mod, dst_mod;
+
+void calc_eftime_do(uint16_t dst0src0, uint8_t dst0src0mc,
+		    uint16_t dst0srcN, uint8_t dst0srcNmc,
+		    uint16_t dstN,     uint8_t dstNmc)
+{
+	if (dst_mode == 0) {
+		if (src_mode == 0) {
+			ins_time += dst0src0;
+			ins_time += dst0src0mc * P_MMU_TIME;
+		} else {
+			ins_time += dst0srcN;
+			ins_time += dst0srcNmc * P_MMU_TIME;
+		}
+	} else {
+		ins_time += dstN;
+		ins_time += dstNmc * P_MMU_TIME;
+	}
+}
 
 uint8_t psw_get_mode(void)
 {
