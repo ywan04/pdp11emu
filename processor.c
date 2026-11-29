@@ -1026,6 +1026,10 @@ void p_add(void)
 	flag->V = (src_neg_bit == dst_neg_bit)
 		&& (dst_neg_bit != neg_bit);
 	flag->C = (val < dst_val);
+
+	calc_eftime_do(((dst_adr == 7) ? 220 : 0) + 970), 1,
+		((dst_adr != 7 && dst_adr % 2) ? 650 : 0) + 1120, 2,
+		1810, 2);
 }
 
 void p_sub(void)
@@ -1057,6 +1061,10 @@ void p_sub(void)
 	flag->V = (src_neg_bit != dst_neg_bit)
 		&& (src_neg_bit == neg_bit);
 	flag->C = (src_val > dst_val);
+
+	calc_eftime_do(((dst_adr == 7) ? 220 : 0) + 970), 1,
+		((dst_adr != 7 && dst_adr % 2) ? 650 : 0) + 1120, 2,
+		1810, 2);
 }
 
 void p_bit(void)
@@ -1111,6 +1119,10 @@ void p_bic(void)
 	flag->N = ((val & 0100000) != 0);
 	flag->Z = (val == 0);
 	flag->V = 0;
+
+	calc_eftime_do(((dst_adr == 7) ? 220 : 0) + 970), 1,
+		((dst_adr != 7 && dst_adr % 2) ? 650 : 0) + 1120, 2,
+		1810, 2);
 }
 
 void p_bicb(void)
@@ -1158,6 +1170,10 @@ void p_bis(void)
 	flag->N = ((val & 0100000) != 0);
 	flag->Z = (val == 0);
 	flag->V = 0;
+
+	calc_eftime_do(((dst_adr == 7) ? 220 : 0) + 970), 1,
+		((dst_adr != 7 && dst_adr % 2) ? 650 : 0) + 1120, 2,
+		1810, 2);
 }
 
 void p_bisb(void)
