@@ -160,8 +160,8 @@ void calc_eftime_do(uint16_t dst0src0, uint8_t dst0src0mc,
 		    uint16_t dst0srcN, uint8_t dst0srcNmc,
 		    uint16_t dstN,     uint8_t dstNmc)
 {
-	if (dst_mode == 0) {
-		if (src_mode == 0) {
+	if (dst_mod == 0) {
+		if (src_mod == 0) {
 			ins_time += dst0src0;
 			ins_time += dst0src0mc * P_MMU_TIME;
 		} else {
@@ -177,7 +177,7 @@ void calc_eftime_do(uint16_t dst0src0, uint8_t dst0src0mc,
 void calc_eftime_so(uint16_t dst0, uint8_t dst0mc,
 		    uint16_t dstN, uint8_t dstNmc)
 {
-	if (dst_mode == 0) {
+	if (dst_mod == 0) {
 		ins_time += dst0;
 		ins_time += dst0mc * P_MMU_TIME;
 	} else {
@@ -1027,7 +1027,7 @@ void p_add(void)
 		&& (dst_neg_bit != neg_bit);
 	flag->C = (val < dst_val);
 
-	calc_eftime_do(((dst_adr == 7) ? 220 : 0) + 970), 1,
+	calc_eftime_do(((dst_adr == 7) ? 220 : 0) + 970, 1,
 		((dst_adr != 7 && dst_adr % 2) ? 650 : 0) + 1120, 2,
 		1810, 2);
 }
@@ -1062,7 +1062,7 @@ void p_sub(void)
 		&& (src_neg_bit == neg_bit);
 	flag->C = (src_val > dst_val);
 
-	calc_eftime_do(((dst_adr == 7) ? 220 : 0) + 970), 1,
+	calc_eftime_do(((dst_adr == 7) ? 220 : 0) + 970, 1,
 		((dst_adr != 7 && dst_adr % 2) ? 650 : 0) + 1120, 2,
 		1810, 2);
 }
@@ -1120,7 +1120,7 @@ void p_bic(void)
 	flag->Z = (val == 0);
 	flag->V = 0;
 
-	calc_eftime_do(((dst_adr == 7) ? 220 : 0) + 970), 1,
+	calc_eftime_do(((dst_adr == 7) ? 220 : 0) + 970, 1,
 		((dst_adr != 7 && dst_adr % 2) ? 650 : 0) + 1120, 2,
 		1810, 2);
 }
@@ -1171,7 +1171,7 @@ void p_bis(void)
 	flag->Z = (val == 0);
 	flag->V = 0;
 
-	calc_eftime_do(((dst_adr == 7) ? 220 : 0) + 970), 1,
+	calc_eftime_do(((dst_adr == 7) ? 220 : 0) + 970, 1,
 		((dst_adr != 7 && dst_adr % 2) ? 650 : 0) + 1120, 2,
 		1810, 2);
 }
