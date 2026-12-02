@@ -7,6 +7,7 @@
 #include "dl11.h"
 #include "kw11l.h"
 #include "mmu.h"
+#include "cycle_accuracy.h"
 
 #include <ncurses.h>
 
@@ -15,8 +16,6 @@
 
 #define PC reg[7]
 #define SP reg[6]
-
-#define P_MMU_TIME ((mmu_enabled()) ? 90 : 0)
 
 struct {
 	uint16_t mode : 2;
@@ -152,39 +151,9 @@ instruction_t ins[] = {
 static uint16_t reg[8];
 static uint16_t curins;
 static uint8_t quit;
-static uint64_t ins_time;
-static uint8_t disable_accuracy;
+static uint64_t instime;
+static uint8_t disaccur;
 static uint8_t src_mod, dst_mod;
-
-void calc_eftime_do(uint16_t dst0src0, uint8_t dst0src0mc,
-		    uint16_t dst0srcN, uint8_t dst0srcNmc,
-		    uint16_t dstN,     uint8_t dstNmc)
-{
-	if (dst_mod == 0) {
-		if (src_mod == 0) {
-			ins_time += dst0src0;
-			ins_time += dst0src0mc * P_MMU_TIME;
-		} else {
-			ins_time += dst0srcN;
-			ins_time += dst0srcNmc * P_MMU_TIME;
-		}
-	} else {
-		ins_time += dstN;
-		ins_time += dstNmc * P_MMU_TIME;
-	}
-}
-
-void calc_eftime_so(uint16_t dst0, uint8_t dst0mc,
-		    uint16_t dstN, uint8_t dstNmc)
-{
-	if (dst_mod == 0) {
-		ins_time += dst0;
-		ins_time += dst0mc * P_MMU_TIME;
-	} else {
-		ins_time += dstN;
-		ins_time += dstNmc * P_MMU_TIME;
-	}
-}
 
 uint8_t psw_get_mode(void)
 {
@@ -292,32 +261,6 @@ uint8_t get_srcx(uint16_t *adr, uint8_t n_of_bytes)
 	is_reg = parse_arg(adr, ss, n_of_bytes, &src_mod);
 	debug_print(",");
 
-	switch (src_mod) {
-	case 0:
-		break;
-	case 1:
-	case 2:
-		ins_time += 890;
-		break;
-	case 3:
-		ins_time += 1920;
-		break;
-	case 4:
-		ins_time += 1040;
-		break;
-	case 5:
-		ins_time += 2070;
-		break;
-	case 6:
-		ins_time += 1860;
-		break;
-	case 7:
-		ins_time += 2890;
-		break;
-	default:
-		break;
-	}
-
 	return is_reg;
 }
 
@@ -329,45 +272,6 @@ uint8_t get_dstx(uint16_t *adr, uint8_t n_of_bytes)
 	dd = (uint8_t)(curins & 0000077);
 
 	is_reg = parse_arg(adr, dd, n_of_bytes, &dst_mod);
-
-	if (!is_reg && *adr % 2)
-		ins_time += 150;
-	switch (dst_mod) {
-	case 0:
-		break;
-	case 1:
-	case 2:
-		ins_time += 860;
-		break;
-	case 3:
-		ins_time += 1920;
-		break;
-	case 4:
-		ins_time += 1040;
-		break;
-	case 5:
-		ins_time += 2070;
-		break;
-	case 6:
-		ins_time += 1860;
-		break;
-	case 7:
-		ins_time += 2890;
-		break;
-	default:
-		break;
-	}
-	switch (dst_mod) {
-	case 1:
-	case 2:
-	case 3:
-	case 6:
-	case 7:
-		ins_time += (src_mod > 0) ? 85 : 0;
-		break;
-	default:
-		break;
-	}
 
 	return is_reg;
 }
@@ -1027,9 +931,13 @@ void p_add(void)
 		&& (dst_neg_bit != neg_bit);
 	flag->C = (val < dst_val);
 
-	calc_eftime_do(((dst_adr == 7) ? 220 : 0) + 970, 1,
-		((dst_adr != 7 && dst_adr % 2) ? 650 : 0) + 1120, 2,
-		1810, 2);
+	instime += ca_calc_srctime(src_mod);
+	instime += ca_calc_dsttime(dst_mod);
+	instime += ca_calc_eftime_do(src_mod, dst_mod,
+				     ((dst_adr == 7) ? 220 : 0) + 970, 1,
+				     ((dst_adr != 7 && dst_adr % 2) ? 650 : 0)
+				     + 1120, 2,
+				     1810, 2);
 }
 
 void p_sub(void)
@@ -1062,9 +970,13 @@ void p_sub(void)
 		&& (src_neg_bit == neg_bit);
 	flag->C = (src_val > dst_val);
 
-	calc_eftime_do(((dst_adr == 7) ? 220 : 0) + 970, 1,
-		((dst_adr != 7 && dst_adr % 2) ? 650 : 0) + 1120, 2,
-		1810, 2);
+	instime += ca_calc_srctime(src_mod);
+	instime += ca_calc_dsttime(dst_mod);
+	instime += ca_calc_eftime_do(src_mod, dst_mod,
+				     ((dst_adr == 7) ? 220 : 0) + 970, 1,
+				     ((dst_adr != 7 && dst_adr % 2) ? 650 : 0)
+				     + 1120, 2,
+				     1810, 2);
 }
 
 void p_bit(void)
@@ -1120,9 +1032,13 @@ void p_bic(void)
 	flag->Z = (val == 0);
 	flag->V = 0;
 
-	calc_eftime_do(((dst_adr == 7) ? 220 : 0) + 970, 1,
-		((dst_adr != 7 && dst_adr % 2) ? 650 : 0) + 1120, 2,
-		1810, 2);
+	instime += ca_calc_srctime(src_mod);
+	instime += ca_calc_dsttime(dst_mod);
+	instime += ca_calc_eftime_do(src_mod, dst_mod,
+				     ((dst_adr == 7) ? 220 : 0) + 970, 1,
+				     ((dst_adr != 7 && dst_adr % 2) ? 650 : 0)
+				     + 1120, 2,
+				     1810, 2);
 }
 
 void p_bicb(void)
@@ -1171,9 +1087,13 @@ void p_bis(void)
 	flag->Z = (val == 0);
 	flag->V = 0;
 
-	calc_eftime_do(((dst_adr == 7) ? 220 : 0) + 970, 1,
-		((dst_adr != 7 && dst_adr % 2) ? 650 : 0) + 1120, 2,
-		1810, 2);
+	instime += ca_calc_srctime(src_mod);
+	instime += ca_calc_dsttime(dst_mod);
+	instime += ca_calc_eftime_do(src_mod, dst_mod,
+				     ((dst_adr == 7) ? 220 : 0) + 970, 1,
+				     ((dst_adr != 7 && dst_adr % 2) ? 650 : 0)
+				     + 1120, 2,
+				     1810, 2);
 }
 
 void p_bisb(void)
@@ -1612,7 +1532,7 @@ void p_illegal(void)
 
 void pdp11_disable_accuracy(void)
 {
-	disable_accuracy = 1;
+	disaccur = 1;
 }
 
 void pdp11_int(uint32_t vl, uint8_t p)
@@ -1647,7 +1567,7 @@ void pdp11_run(void)
 
 	for (;;) {
 		system_start_instruction();
-		ins_time = 0;
+		instime = 0;
 		src_mod = dst_mod = 0;
 
 		mmu_use_ispace();
@@ -1673,8 +1593,8 @@ void pdp11_run(void)
 		rk11_cycle();
 		kw11l_cycle();
 
-		if (!disable_accuracy)
-			system_finish_instruction(ins_time);
+		if (!disaccur)
+			system_finish_instruction(instime);
 
 		if (quit) {
 			terminal_refresh();
