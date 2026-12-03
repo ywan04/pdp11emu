@@ -862,9 +862,11 @@ void p_cmp(void)
 	uint16_t src_adr, dst_adr;
 	uint16_t src_val, dst_val, val;
 	uint16_t neg_bit, src_neg_bit, dst_neg_bit;
+	uint8_t  dst_is_reg;
 
 	src_val = (get_src(&src_adr)) ? reg[src_adr] : readw(src_adr);
-	dst_val = (get_dst(&dst_adr)) ? reg[dst_adr] : readw(dst_adr);
+	dst_val = (dst_is_reg = get_dst(&dst_adr))
+		? reg[dst_adr] : readw(dst_adr);
 
 	val = src_val - dst_val;
 
@@ -877,6 +879,14 @@ void p_cmp(void)
 	flag->V = (src_neg_bit != dst_neg_bit)
 		&& (dst_neg_bit == neg_bit);
 	flag->C = (dst_val > src_val);
+
+	instime += ca_calc_srctime(src_mod);
+	instime += ca_calc_dsttime(src_mod, dst_mod, dst_is_reg, dst_adr);
+	instime += ca_calc_eftime_do(src_mod, dst_mod,
+				     ((dst_adr == 7) ? 220 : 0) + 970, 1,
+				     ((dst_adr != 7 && dst_adr % 2) ? 650 : 0)
+				     + 1120, 1,
+				     1190, 2);
 }
 
 void p_cmpb(void)
@@ -983,15 +993,25 @@ void p_bit(void)
 {
 	uint16_t src_adr, dst_adr;
 	uint16_t src_val, dst_val, val;
+	uint8_t  dst_is_reg;
 
 	src_val = (get_src(&src_adr)) ? reg[src_adr] : readw(src_adr);
-	dst_val = (get_dst(&dst_adr)) ? reg[dst_adr] : readw(dst_adr);
+	dst_val = (dst_is_reg = get_dst(&dst_adr))
+		? reg[dst_adr] : readw(dst_adr);
 
 	val = src_val & dst_val;
 
 	flag->N = ((val & 0100000) != 0);
 	flag->Z = (val == 0);
 	flag->V = 0;
+
+	instime += ca_calc_srctime(src_mod);
+	instime += ca_calc_dsttime(src_mod, dst_mod, dst_is_reg, dst_adr);
+	instime += ca_calc_eftime_do(src_mod, dst_mod,
+				     ((dst_adr == 7) ? 220 : 0) + 970, 1,
+				     ((dst_adr != 7 && dst_adr % 2) ? 650 : 0)
+				     + 1120, 1,
+				     1190, 2);
 }
 
 void p_bitb(void)
