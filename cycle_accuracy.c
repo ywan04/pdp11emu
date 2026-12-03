@@ -45,14 +45,16 @@ uint16_t ca_calc_eftime_so(uint8_t src_mod, uint8_t dst_mod,
 	return rtime;
 }
 
-uint16_t ca_calc_dsttime(uint8_t dst_mod)
+uint16_t ca_calc_dsttime(uint8_t src_mod, uint8_t dst_mod,
+			 uint8_t is_reg, uint16_t adr)
 {
 	uint16_t rtime;
 
 	rtime = 0;
-	/* TODO */
-	/* if (!is_reg && *adr % 2) */
-	/* 	rtime += 150; */
+
+	if (!is_reg && adr % 2)
+		rtime += 150;
+
 	switch (dst_mod) {
 	case 0:
 		break;
@@ -84,7 +86,7 @@ uint16_t ca_calc_dsttime(uint8_t dst_mod)
 	case 3:
 	case 6:
 	case 7:
-		/* TODO rtime += (src_mod > 0) ? 85 : 0; */
+		rtime += (src_mod > 0) ? 85 : 0;
 		break;
 	default:
 		break;

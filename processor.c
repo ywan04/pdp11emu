@@ -932,7 +932,7 @@ void p_add(void)
 	flag->C = (val < dst_val);
 
 	instime += ca_calc_srctime(src_mod);
-	instime += ca_calc_dsttime(dst_mod);
+	instime += ca_calc_dsttime(src_mod, dst_mod, dst_is_reg, dst_adr);
 	instime += ca_calc_eftime_do(src_mod, dst_mod,
 				     ((dst_adr == 7) ? 220 : 0) + 970, 1,
 				     ((dst_adr != 7 && dst_adr % 2) ? 650 : 0)
@@ -971,7 +971,7 @@ void p_sub(void)
 	flag->C = (src_val > dst_val);
 
 	instime += ca_calc_srctime(src_mod);
-	instime += ca_calc_dsttime(dst_mod);
+	instime += ca_calc_dsttime(src_mod, dst_mod, dst_is_reg, dst_adr);
 	instime += ca_calc_eftime_do(src_mod, dst_mod,
 				     ((dst_adr == 7) ? 220 : 0) + 970, 1,
 				     ((dst_adr != 7 && dst_adr % 2) ? 650 : 0)
@@ -1033,7 +1033,7 @@ void p_bic(void)
 	flag->V = 0;
 
 	instime += ca_calc_srctime(src_mod);
-	instime += ca_calc_dsttime(dst_mod);
+	instime += ca_calc_dsttime(src_mod, dst_mod, dst_is_reg, dst_adr);
 	instime += ca_calc_eftime_do(src_mod, dst_mod,
 				     ((dst_adr == 7) ? 220 : 0) + 970, 1,
 				     ((dst_adr != 7 && dst_adr % 2) ? 650 : 0)
@@ -1088,7 +1088,7 @@ void p_bis(void)
 	flag->V = 0;
 
 	instime += ca_calc_srctime(src_mod);
-	instime += ca_calc_dsttime(dst_mod);
+	instime += ca_calc_dsttime(src_mod, dst_mod, dst_is_reg, dst_adr);
 	instime += ca_calc_eftime_do(src_mod, dst_mod,
 				     ((dst_adr == 7) ? 220 : 0) + 970, 1,
 				     ((dst_adr != 7 && dst_adr % 2) ? 650 : 0)
