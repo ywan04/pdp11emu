@@ -154,6 +154,7 @@ static uint8_t quit;
 static uint64_t instime;
 static uint8_t disaccur;
 static uint8_t src_mod, dst_mod;
+static uint8_t dst_reg;
 
 uint8_t psw_get_mode(void)
 {
@@ -270,6 +271,8 @@ uint8_t get_dstx(uint16_t *adr, uint8_t n_of_bytes)
 	uint8_t is_reg;
 	
 	dd = (uint8_t)(curins & 0000077);
+
+	dst_reg = dd & 07;
 
 	is_reg = parse_arg(adr, dd, n_of_bytes, &dst_mod);
 
@@ -837,6 +840,9 @@ void p_mov(void)
 	flag->N = ((val & 0100000) != 0);
 	flag->Z = (val == 0);
 	flag->V = 0;
+
+	ca_calc_srctime(src_mod);
+	ca_calc_eftime_mov(src_mod, dst_mod, dst_reg);
 }
 
 void p_movb(void)

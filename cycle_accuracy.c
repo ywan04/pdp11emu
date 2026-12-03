@@ -45,6 +45,12 @@ uint16_t ca_calc_eftime_so(uint8_t src_mod, uint8_t dst_mod,
 	return rtime;
 }
 
+uint16_t ca_calc_eftime_mov(uint8_t src_mod, uint8_t dst_mod, uint8_t dst_reg)
+{
+	/* TODO */
+	return 0;
+}
+
 uint16_t ca_calc_dsttime(uint8_t src_mod, uint8_t dst_mod,
 			 uint8_t is_reg, uint16_t adr)
 {
