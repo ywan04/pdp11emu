@@ -61,21 +61,27 @@ uint16_t ca_calc_dsttime(uint8_t src_mod, uint8_t dst_mod,
 	case 1:
 	case 2:
 		rtime += 860;
+		rtime += 1 * P_MMU_TIME;
 		break;
 	case 3:
 		rtime += 1920;
+		rtime += 2 * P_MMU_TIME;
 		break;
 	case 4:
 		rtime += 1040;
+		rtime += 1 * P_MMU_TIME;
 		break;
 	case 5:
 		rtime += 2070;
+		rtime += 2 * P_MMU_TIME;
 		break;
 	case 6:
 		rtime += 1860;
+		rtime += 2 * P_MMU_TIME;
 		break;
 	case 7:
 		rtime += 2890;
+		rtime += 3 * P_MMU_TIME;
 		break;
 	default:
 		break;
@@ -106,21 +112,27 @@ uint16_t ca_calc_srctime(uint8_t src_mod)
 	case 1:
 	case 2:
 		rtime += 890;
+		rtime += 1 * P_MMU_TIME;
 		break;
 	case 3:
 		rtime += 1920;
+		rtime += 2 * P_MMU_TIME;
 		break;
 	case 4:
 		rtime += 1040;
+		rtime += 1 * P_MMU_TIME;
 		break;
 	case 5:
 		rtime += 2070;
+		rtime += 2 * P_MMU_TIME;
 		break;
 	case 6:
 		rtime += 1860;
+		rtime += 2 * P_MMU_TIME;
 		break;
 	case 7:
 		rtime += 2890;
+		rtime += 3 * P_MMU_TIME;
 		break;
 	default:
 		break;
