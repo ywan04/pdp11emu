@@ -1300,6 +1300,13 @@ void p_xor(void)
 	flag->N = ((val & 0100000) != 0);
 	flag->Z = (val == 0);
 	flag->V = 0;
+
+	instime += ca_calc_srctime(src_mod);
+	instime += ca_calc_dsttime(src_mod, dst_mod, dst_is_reg, dst_adr);
+	instime += ca_calc_eftime_do(src_mod, dst_mod,
+				     ((dst_adr == 7) ? 220 : 0) + 970, 1,
+				     0, 0,
+				     1810, 2);
 }
 
 void p_br_if(uint8_t b)
