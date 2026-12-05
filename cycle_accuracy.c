@@ -47,8 +47,44 @@ uint16_t ca_calc_eftime_so(uint8_t src_mod, uint8_t dst_mod,
 
 uint16_t ca_calc_eftime_mov(uint8_t src_mod, uint8_t dst_mod, uint8_t dst_reg)
 {
-	/* TODO */
-	return 0;
+	uint16_t rtime;
+
+	rtime = 0;
+	switch (dst_mod) {
+	case 0:
+		if (dst_reg != 7) {
+			rtime += (src_mod == 0) ?  970 : 1120;
+		} else {
+			rtime += (src_mod == 0) ? 1190 : 1340;
+		}
+		rtime += 1 * P_MMU_TIME;
+		break;
+	case 1:
+	case 2:
+		rtime += (src_mod == 0) ? 2130 : 2090;
+		rtime += 2 * P_MMU_TIME;
+		break;
+	case 3:
+		rtime += (src_mod == 0) ? 3160 : 3250;
+		rtime += 3 * P_MMU_TIME;
+		break;
+	case 4:
+		rtime += (src_mod == 0) ? 2280 : 2160;
+		rtime += 2 * P_MMU_TIME;
+	case 5:
+		rtime += 3310;
+		rtime += 3 * P_MMU_TIME;
+	case 6:
+		rtime += (src_mod == 0) ? 3090 : 3250;
+		rtime += 3 * P_MMU_TIME;
+	case 7:
+		rtime += (src_mod == 0) ? 4130 : 4280;
+		rtime += 4 * P_MMU_TIME;
+	default:
+		break;
+	}
+
+	return rtime;
 }
 
 uint16_t ca_calc_dsttime(uint8_t src_mod, uint8_t dst_mod,
